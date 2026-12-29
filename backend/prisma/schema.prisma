@@ -6,3 +6,26 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+model Professional {
+  id           Int           @id @default(autoincrement())
+  name         String
+  appointments Appointment[]
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  name         String
+  appointments Appointment[]
+}
+
+model Appointment {
+  id             Int          @id @default(autoincrement())
+  professionalId Int
+  patientId      Int
+  startAt        DateTime     @db.Timestamptz(3)
+  endAt          DateTime     @db.Timestamptz(3)
+  canceledAt     DateTime?    @db.Timestamptz(3)
+  cancelReason   String?
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  patient        Patient      @relation(fields: [patientId], references: [id])
+}
