@@ -1,6 +1,13 @@
-planejamento/
+# Peças baixadas e arquivos gerados
 node_modules/
 dist/
+coverage/
+
+# Senhas e endereços de cada computador
 .env
+
+# Arquivos pessoais
 .DS_Store
+.vscode/
+planejamento/
 CLAUDE.md
