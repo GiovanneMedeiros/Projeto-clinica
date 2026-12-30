@@ -18,9 +18,18 @@ Agenda para a recepção de uma clínica: ver o dia de um profissional, marcar e
 - **Docker** instalado e aberto. Confira com `docker --version`.
 - As portas **3000**, **5173**, **5432** e **5433** livres.
 
-Você vai usar dois terminais: um para o servidor e outro para a tela.
+Você vai usar dois terminais: um para os bancos e o servidor, outro para a tela. Rode os passos na ordem. Cada bloco pode ser copiado e colado inteiro.
 
 **No Windows**, use o Git Bash, que vem com o Git: os comandos abaixo funcionam nele do jeito que estão.
+
+### Baixar o projeto
+
+```bash
+git clone https://github.com/GiovanneMedeiros/Projeto-clinica.git
+cd Projeto-clinica
+```
+
+Essa pasta, `Projeto-clinica`, é a "pasta do projeto" nos passos abaixo.
 
 ### 1. Ligar os bancos
 
@@ -34,7 +43,7 @@ O comando sobe dois PostgreSQL e só termina quando eles estão prontos: o de de
 
 ### 2. Ligar o servidor
 
-No mesmo terminal:
+No mesmo terminal, ainda na pasta do projeto:
 
 ```bash
 cd backend
@@ -63,12 +72,19 @@ Abra <http://localhost:5173>.
 
 ### Desligar e ligar de novo
 
-`Ctrl+C` desliga o servidor e a tela. Para os bancos, na pasta do projeto:
+`Ctrl+C` desliga o servidor e a tela. Para ligar de novo, não precisa instalar nada outra vez:
+
+| Onde | Comando |
+|---|---|
+| Na pasta do projeto | `docker compose up -d --wait` |
+| Em `backend` | `npm run start:dev` |
+| Em `frontend`, em outro terminal | `npm run dev` |
+
+Para os bancos, na pasta do projeto:
 
 | Comando | O que faz |
 |---|---|
 | `docker compose stop` | Desliga e mantém os agendamentos |
-| `docker compose up -d --wait` | Liga de novo |
 | `docker compose down -v` | Apaga tudo. Depois, repita o passo 1 e o `npx prisma migrate deploy` |
 
 ## Conferir se funciona
@@ -80,11 +96,22 @@ Abra <http://localhost:5173>.
 
 ## Testes
 
-Com os bancos ligados, dentro de `backend`:
+Faça antes os passos 1 e 2. Com os bancos ligados, abra outro terminal na pasta do projeto e entre em `backend`:
 
 ```bash
-npm test           # regras de horário da clínica
-npm run test:e2e   # horário ocupado, pela API, no banco de testes
+cd backend
+```
+
+Regras de horário da clínica (4 testes):
+
+```bash
+npm test
+```
+
+Horário ocupado, pela API, no banco de testes (5 testes):
+
+```bash
+npm run test:e2e
 ```
 
 Os testes de horário ocupado conferem cinco casos:
