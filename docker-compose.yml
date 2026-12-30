@@ -7,6 +7,11 @@ services:
       POSTGRES_DB: clinica
     ports:
       - "127.0.0.1:5432:5432"
+    # Só avisa "pronto" quando o banco já aceita conexões
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "clinica"]
+      interval: 2s
+      retries: 30
 
   db_test:
     image: postgres:17
@@ -16,3 +21,8 @@ services:
       POSTGRES_DB: clinica_test
     ports:
       - "127.0.0.1:5433:5432"
+    # Só avisa "pronto" quando o banco já aceita conexões
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "clinica"]
+      interval: 2s
+      retries: 30
