@@ -26,6 +26,13 @@ export function formatDay(date: string) {
   });
 }
 
+// addDays("2027-01-31", 1) devolve "2027-02-01"
+export function addDays(date: string, days: number) {
+  const noon = new Date(`${date}T12:00:00Z`);
+  noon.setUTCDate(noon.getUTCDate() + days);
+  return noon.toISOString().slice(0, 10);
+}
+
 export function toStartAt(date: string, time: string) {
   return `${date}T${time}:00-03:00`;
 }

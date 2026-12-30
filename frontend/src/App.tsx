@@ -6,16 +6,19 @@ import {
   type Appointment,
   type Person,
 } from './api';
-import { DaySchedule } from './components/DaySchedule';
-import { NewAppointmentForm } from './components/NewAppointmentForm';
-import { formatDay, today } from './format';
+import { AppointmentCard } from './components/AppointmentCard';
+import { BookingDialog } from './components/BookingDialog';
+import { TimeGrid } from './components/TimeGrid';
+import { addDays, formatDay, today } from './format';
 
 export default function App() {
   const [professionals, setProfessionals] = useState<Person[]>([]);
   const [patients, setPatients] = useState<Person[]>([]);
   const [professionalId, setProfessionalId] = useState(0);
   const [date, setDate] = useState(today);
-  const [time, setTime] = useState('08:00');
+  // Horário tocado na grade; vazio quer dizer janela fechada
+  const [time, setTime] = useState('');
+  const [success, setSuccess] = useState('');
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,6 +26,8 @@ export default function App() {
   // Somar 1 aqui faz a agenda ser buscada de novo
   const [version, setVersion] = useState(0);
   const reload = () => setVersion((current) => current + 1);
+
+  const professional = professionals.find((item) => item.id === professionalId);
 
   // Roda uma vez, quando a página abre
   useEffect(() => {
@@ -40,7 +45,7 @@ export default function App() {
 
   // Roda de novo quando muda o profissional, o dia ou a versão
   useEffect(() => {
-    if (!professionalId || !date) return;
+    if (!professionalId) return;
 
     // Se a escolha mudar antes da resposta chegar, ignora a resposta antiga
     let outdated = false;
@@ -61,12 +66,15 @@ export default function App() {
     };
   }, [professionalId, date, version]);
 
-  // Ao trocar de dia ou profissional, limpa a lista antiga
-  function choose(change: () => void) {
+  // Ao trocar de dia ou profissional, limpa o que era da escolha anterior
+  function choose(newProfessionalId: number, newDate: string) {
+    if (newProfessionalId === professionalId && newDate === date) return;
     setAppointments([]);
     setLoading(true);
     setError('');
-    change();
+    setSuccess('');
+    setProfessionalId(newProfessionalId);
+    setDate(newDate);
   }
 
   return (
@@ -76,83 +84,133 @@ export default function App() {
           <h1>
             Clínica Exemplo <span>Agenda da recepção</span>
           </h1>
-          <div className="filters">
-            <label>
-              Profissional
-              <select
-                value={professionalId}
-                onChange={(event) =>
-                  choose(() => setProfessionalId(Number(event.target.value)))
-                }
-              >
-                {professionals.map((professional) => (
-                  <option key={professional.id} value={professional.id}>
-                    {professional.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Dia
-              <input
-                type="date"
-                value={date}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  if (value) choose(() => setDate(value));
-                }}
-              />
-            </label>
-          </div>
         </div>
       </header>
 
-      <main className="wrap layout">
-        <section className="panel" aria-labelledby="day-title">
-          <h2 id="day-title">{formatDay(date)}</h2>
+      <main className="wrap">
+        <section className="filters" aria-label="Quem e quando">
+          <label>
+            Profissional
+            <select
+              value={professionalId}
+              onChange={(event) => choose(Number(event.target.value), date)}
+            >
+              {professionals.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
-          {loading && <p className="message">Carregando a agenda…</p>}
-
-          {error && (
-            <div className="message error" role="alert">
-              <p>{error}</p>
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => window.location.reload()}
-              >
-                Tentar de novo
-              </button>
-            </div>
-          )}
-
-          {!loading && !error && (
-            <>
-              {appointments.length === 0 && (
-                <p className="message">Nenhum atendimento neste dia.</p>
-              )}
-              <DaySchedule
-                date={date}
-                appointments={appointments}
-                onPickTime={setTime}
-                onCanceled={reload}
-              />
-            </>
-          )}
+          <div className="day">
+            <button
+              type="button"
+              className="quiet"
+              aria-label="Dia anterior"
+              onClick={() => choose(professionalId, addDays(date, -1))}
+            >
+              ‹
+            </button>
+            <input
+              type="date"
+              aria-label="Dia"
+              value={date}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value) choose(professionalId, value);
+              }}
+            />
+            <button
+              type="button"
+              className="quiet"
+              aria-label="Próximo dia"
+              onClick={() => choose(professionalId, addDays(date, 1))}
+            >
+              ›
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => choose(professionalId, today())}
+            >
+              Hoje
+            </button>
+          </div>
         </section>
 
-        {professionalId > 0 && (
-          <NewAppointmentForm
-            key={`${professionalId}-${date}`}
-            professionalId={professionalId}
-            date={date}
-            patients={patients}
-            time={time}
-            onTimeChange={setTime}
-            onCreated={reload}
-          />
+        {loading && <p className="message">Carregando a agenda…</p>}
+
+        {error && (
+          <div className="message error" role="alert">
+            <p>{error}</p>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => window.location.reload()}
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && (
+          <>
+            {success && (
+              <p className="message success" role="status">
+                {success}
+              </p>
+            )}
+
+            <section>
+              <h2>{formatDay(date)}</h2>
+              <p className="hint">Toque em um horário livre para marcar.</p>
+              <TimeGrid
+                date={date}
+                appointments={appointments}
+                onPick={(slot) => {
+                  setSuccess('');
+                  setTime(slot);
+                }}
+              />
+            </section>
+
+            <section>
+              <h2>Atendimentos do dia</h2>
+              {appointments.length === 0 && (
+                <p className="hint">Nenhum atendimento neste dia.</p>
+              )}
+              <div className="list">
+                {appointments.map((item) => (
+                  <AppointmentCard
+                    key={item.id}
+                    appointment={item}
+                    onCanceled={() => {
+                      setSuccess('Atendimento cancelado.');
+                      reload();
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </main>
+
+      {time && professional && (
+        <BookingDialog
+          professional={professional}
+          patients={patients}
+          date={date}
+          time={time}
+          onClose={() => setTime('')}
+          onCreated={() => {
+            setSuccess(`Atendimento marcado para as ${time}.`);
+            setTime('');
+            reload();
+          }}
+        />
+      )}
     </>
   );
 }
