@@ -20,6 +20,8 @@ Agenda para a recepção de uma clínica: ver o dia de um profissional, marcar e
 
 Você vai usar dois terminais: um para o servidor e outro para a tela.
 
+**No Windows**, use o Git Bash, que vem com o Git: os comandos abaixo funcionam nele do jeito que estão.
+
 ### 1. Ligar os bancos
 
 Na pasta do projeto:
@@ -106,7 +108,6 @@ Eles apagam os agendamentos antes de cada caso, por isso usam um banco separado.
 | `Can't reach database server` | Os bancos estão desligados. Rode `docker compose up -d --wait` |
 | `Environment variable not found: DATABASE_URL` | Falta o `.env`. Rode `cp .env.example .env` dentro de `backend` |
 | "Não foi possível falar com o servidor", na tela | O servidor está desligado. Volte ao passo 2 |
-| `test:e2e` falha no Windows | O script usa sintaxe de macOS e Linux. Rode pelo WSL |
 
 ## Como o projeto funciona
 
@@ -122,11 +123,12 @@ backend/
   prisma/                    tabelas, trava de horário e dados de exemplo
   src/people/                lista de profissionais e pacientes
   src/appointments/          marcar, listar e cancelar
-    schedule-rules.ts        horário da clínica e marcação no passado
+    schedule-rules.ts        horário, durações e marcação no passado
     dto/                     formato aceito em cada pedido
   test/                      testes de horário ocupado
 frontend/
   src/api.ts                 todas as chamadas ao servidor
+  src/clinic.ts              horários e durações que a tela mostra
   src/components/            grade de horários, janela de marcar, cancelamento
 ```
 
@@ -181,7 +183,6 @@ Se só o código conferisse, dois pedidos simultâneos poderiam ver o horário l
 ## O que faltou
 
 - Não há testes automáticos para a listagem, o cancelamento e a tela.
-- O script `pretest:e2e` usa a sintaxe de variável de ambiente do macOS e do Linux, e não roda no `cmd` do Windows.
 - A tela não se atualiza sozinha: um horário que acabou de passar só fica cinza após uma nova ação, e o que outra pessoa marcar só aparece ao trocar de dia ou recarregar.
 - O `npm audit` aponta alertas em dependências do servidor. Não apliquei a correção com `--force`, que trocaria versões principais.
 

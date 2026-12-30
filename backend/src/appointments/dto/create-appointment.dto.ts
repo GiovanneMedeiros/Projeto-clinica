@@ -1,4 +1,5 @@
 import { IsIn, IsInt, IsISO8601, Matches, Max, Min } from 'class-validator';
+import { ALLOWED_DURATIONS } from '../schedule-rules';
 
 export class CreateAppointmentDto {
   @IsInt({ message: 'Informe o profissional.' })
@@ -17,6 +18,8 @@ export class CreateAppointmentDto {
   })
   startAt: string;
 
-  @IsIn([30, 60], { message: 'A duração deve ser de 30 ou 60 minutos.' })
+  @IsIn(ALLOWED_DURATIONS, {
+    message: `A duração deve ser de ${ALLOWED_DURATIONS.join(' ou ')} minutos.`,
+  })
   durationMinutes: number;
 }

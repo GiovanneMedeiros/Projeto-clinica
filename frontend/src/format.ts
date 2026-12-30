@@ -40,11 +40,3 @@ export function toStartAt(date: string, time: string) {
 export function isPast(date: string, time: string) {
   return new Date(toStartAt(date, time)) <= new Date();
 }
-
-// Os horários que a clínica oferece: 08:00, 08:30, ... 17:30
-export const SLOTS = Array.from({ length: 20 }, (_, index) => {
-  const minutes = 8 * 60 + index * 30;
-  const hour = String(Math.floor(minutes / 60)).padStart(2, '0');
-  const minute = String(minutes % 60).padStart(2, '0');
-  return `${hour}:${minute}`;
-});

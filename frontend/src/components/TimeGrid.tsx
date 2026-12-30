@@ -1,5 +1,6 @@
 import type { Appointment } from '../api';
-import { formatTime, isPast, SLOTS } from '../format';
+import { SLOTS } from '../clinic';
+import { formatTime, isPast } from '../format';
 
 type Props = {
   date: string;
@@ -7,7 +8,7 @@ type Props = {
   onPick: (time: string) => void;
 };
 
-// Um botão para cada meia hora: verde para marcar, cinza quando não dá
+// Um botão para cada horário: branco livre, preto ocupado, cinza encerrado
 export function TimeGrid({ date, appointments, onPick }: Props) {
   const periods = [
     { title: 'Manhã', slots: SLOTS.filter((slot) => slot < '12:00') },

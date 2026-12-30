@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createAppointment, type Person } from '../api';
+import { DURATIONS } from '../clinic';
 import { formatDay, toStartAt } from '../format';
 
 type Props = {
@@ -22,7 +23,7 @@ export function BookingDialog({
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [patientId, setPatientId] = useState('');
-  const [duration, setDuration] = useState(30);
+  const [duration, setDuration] = useState(DURATIONS[0]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -78,7 +79,7 @@ export function BookingDialog({
 
         <fieldset>
           <legend>Duração</legend>
-          {[30, 60].map((minutes) => (
+          {DURATIONS.map((minutes) => (
             <label key={minutes} className="choice">
               <input
                 type="radio"

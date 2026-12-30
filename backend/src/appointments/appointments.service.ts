@@ -13,6 +13,7 @@ import { validateSchedule } from './schedule-rules';
 export class AppointmentsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // MARCAR: confere as regras e grava. Se o horário estiver ocupado, o banco recusa
   async create(dto: CreateAppointmentDto) {
     const startAt = new Date(dto.startAt);
     const problem = validateSchedule(startAt, dto.durationMinutes, new Date());
@@ -37,6 +38,7 @@ export class AppointmentsService {
     }
   }
 
+  // LISTAR: os atendimentos de um profissional em um dia, com os cancelados
   async list(professionalId: number, date: string) {
     const professional = await this.prisma.professional.findUnique({
       where: { id: professionalId },
@@ -61,6 +63,7 @@ export class AppointmentsService {
     }));
   }
 
+  // CANCELAR: não apaga, só guarda a data e o motivo
   async cancel(id: number, reason: string) {
     const appointment = await this.prisma.appointment.findUnique({
       where: { id },
@@ -89,11 +92,13 @@ export class AppointmentsService {
     return this.toResponse(canceled);
   }
 
+  // SITUAÇÃO: com data de cancelamento é cancelado; sem data, ativo
   private toResponse(appointment: Appointment) {
     const status = appointment.canceledAt ? 'canceled' : 'active';
     return { ...appointment, status };
   }
 
+  // ERROS DO BANCO: horário ocupado vira 409; pessoa que não existe vira 404
   private handleDatabaseError(error: unknown): never {
     // 23P01: a trava recusou. 40P01: dois pedidos disputaram o horário juntos.
     if (
