@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Appointment, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { validateSchedule } from './schedule-rules';
@@ -23,7 +23,7 @@ export class AppointmentsService {
     const endAt = new Date(startAt.getTime() + dto.durationMinutes * 60 * 1000);
 
     try {
-      return await this.prisma.appointment.create({
+      const appointment = await this.prisma.appointment.create({
         data: {
           professionalId: dto.professionalId,
           patientId: dto.patientId,
@@ -31,9 +31,67 @@ export class AppointmentsService {
           endAt,
         },
       });
+      return this.toResponse(appointment);
     } catch (error) {
       this.handleDatabaseError(error);
     }
+  }
+
+  async list(professionalId: number, date: string) {
+    const professional = await this.prisma.professional.findUnique({
+      where: { id: professionalId },
+    });
+    if (!professional) {
+      throw new NotFoundException('Profissional não encontrado.');
+    }
+
+    // O dia de Belém vai da meia-noite até 24 horas depois
+    const dayStart = new Date(`${date}T00:00:00-03:00`);
+    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+    const appointments = await this.prisma.appointment.findMany({
+      where: { professionalId, startAt: { gte: dayStart, lt: dayEnd } },
+      include: { patient: true },
+      orderBy: { startAt: 'asc' },
+    });
+
+    return appointments.map(({ patient, ...appointment }) => ({
+      ...this.toResponse(appointment),
+      patientName: patient.name,
+    }));
+  }
+
+  async cancel(id: number, reason: string) {
+    const appointment = await this.prisma.appointment.findUnique({
+      where: { id },
+    });
+    if (!appointment) {
+      throw new NotFoundException('Agendamento não encontrado.');
+    }
+    if (appointment.startAt <= new Date()) {
+      throw new BadRequestException(
+        'Não é possível cancelar um atendimento que já começou.',
+      );
+    }
+
+    // Só altera se ainda não estiver cancelado, mesmo com dois cliques juntos
+    const { count } = await this.prisma.appointment.updateMany({
+      where: { id, canceledAt: null },
+      data: { canceledAt: new Date(), cancelReason: reason },
+    });
+    if (count === 0) {
+      throw new ConflictException('Este atendimento já foi cancelado.');
+    }
+
+    const canceled = await this.prisma.appointment.findUniqueOrThrow({
+      where: { id },
+    });
+    return this.toResponse(canceled);
+  }
+
+  private toResponse(appointment: Appointment) {
+    const status = appointment.canceledAt ? 'canceled' : 'active';
+    return { ...appointment, status };
   }
 
   private handleDatabaseError(error: unknown): never {
