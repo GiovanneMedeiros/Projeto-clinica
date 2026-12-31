@@ -209,6 +209,7 @@ export default function App() {
             setTime('');
             reload();
           }}
+          onRefused={reload}
         />
       )}
     </>

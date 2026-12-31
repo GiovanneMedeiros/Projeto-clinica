@@ -210,7 +210,7 @@ Se só o código conferisse, dois pedidos simultâneos poderiam ver o horário l
 ## O que faltou
 
 - Não há testes automáticos para a listagem, o cancelamento e a tela.
-- A tela não se atualiza sozinha: um horário que acabou de passar só fica cinza após uma nova ação, e o que outra pessoa marcar só aparece ao trocar de dia ou recarregar.
+- A tela não se atualiza sozinha: um horário que acabou de passar só fica cinza após uma nova ação, e o que outra pessoa marcar só aparece ao trocar de dia, recarregar ou quando uma marcação é recusada.
 - O `npm audit` aponta alertas em dependências do servidor. Não apliquei a correção com `--force`, que trocaria versões principais.
 
 ## Uso de IA

@@ -10,6 +10,7 @@ type Props = {
   time: string;
   onClose: () => void;
   onCreated: () => void;
+  onRefused: () => void;
 };
 
 // Janela que abre ao tocar num horário livre
@@ -20,6 +21,7 @@ export function BookingDialog({
   time,
   onClose,
   onCreated,
+  onRefused,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [patientId, setPatientId] = useState('');
@@ -48,6 +50,8 @@ export function BookingDialog({
     } catch (problem) {
       setError((problem as Error).message);
       setSaving(false);
+      // A recusa pode indicar que a grade atrás está desatualizada
+      onRefused();
     }
   }
 
