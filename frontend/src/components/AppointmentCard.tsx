@@ -13,6 +13,7 @@ export function AppointmentCard({ appointment, onCanceled }: Props) {
 
   const active = appointment.status === 'active';
   const started = new Date(appointment.startAt) <= new Date();
+  const ended = new Date(appointment.endAt) <= new Date();
 
   return (
     <article className={`card ${appointment.status}`}>
@@ -20,11 +21,12 @@ export function AppointmentCard({ appointment, onCanceled }: Props) {
         <div>
           <strong>{appointment.patientName}</strong>
           <span className="period">
-            {formatTime(appointment.startAt)} às{' '}
-            {formatTime(appointment.endAt)}
+            {formatTime(appointment.startAt)} às {formatTime(appointment.endAt)}
           </span>
         </div>
-        <span className="status">{active ? 'Ativo' : 'Cancelado'}</span>
+        <span className="status">
+          {!active ? 'Cancelado' : ended ? 'Encerrado' : 'Ativo'}
+        </span>
         {active && !started && !canceling && (
           <button
             type="button"
