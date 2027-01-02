@@ -202,6 +202,7 @@ Se só o código conferisse, dois pedidos simultâneos poderiam ver o horário l
 | Motivo só com espaços | Recusado. O motivo tem até 500 caracteres |
 | Cancelar o que já foi cancelado | 409 |
 | Cancelar um atendimento que já começou | 400, para preservar o histórico |
+| Atendimento que já terminou | A tela mostra "Encerrado". No banco ele continua ativo, porque não foi cancelado |
 | Mesmo paciente, mesmo horário, dois profissionais | Permitido: a regra do desafio é por profissional |
 | Listar um profissional que não existe | 404 |
 | Consultar dias passados | Permitido |
